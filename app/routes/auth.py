@@ -1,7 +1,7 @@
 from flask import Blueprint, request, jsonify
 from werkzeug.security import generate_password_hash, check_password_hash
-from flask_jwt_extended import create_access_token, jwt_required, get_jwt_identity
-from app import db
+from flask_jwt_extended import create_access_token, jwt_required, get_jwt
+from app import db,blacklist
 from app.models.user import User
 
 auth_bp = Blueprint("auth", __name__)
@@ -20,7 +20,7 @@ def register():
         return jsonify({"error": "User already exists"}), 400
 
     hashed_pw = generate_password_hash(password)
-    user = User(username=username, email=email, password_hash=hashed_pw)
+    user = User(username=username, email=email, password_hash=hashed_pw) #type:ignore
     db.session.add(user)
     db.session.commit()
 
@@ -40,14 +40,9 @@ def login():
     token = create_access_token(identity=str(user.id))
     return jsonify({"access_token": token}), 200
 
-
-@auth_bp.route("/me", methods=["GET"])
+@auth_bp.route("/logout", methods=["POST"])
 @jwt_required()
-def me():
-    user_id = int(get_jwt_identity())
-    user = User.query.get(user_id)
-    return jsonify({
-        "id": user.id,
-        "username": user.username,
-        "email": user.email
-    })
+def logout():
+    jti = get_jwt()["jti"]  # unique token identifier
+    blacklist.add(jti)
+    return jsonify({"message": "Successfully logged out"}), 200

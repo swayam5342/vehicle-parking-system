@@ -3,7 +3,7 @@ from flask_sqlalchemy import SQLAlchemy
 from flask_jwt_extended import JWTManager
 from flask_redis import FlaskRedis
 from celery import Celery
-from app.config import Config
+from app.config import DevelopmentConfig
 from flask_cors import CORS
 
 db = SQLAlchemy()
@@ -11,8 +11,12 @@ jwt = JWTManager()
 redis_client = FlaskRedis()
 celery_app = Celery(__name__)
 
+blacklist = set()
+@jwt.token_in_blocklist_loader
+def check_if_token_revoked(jwt_header, jwt_payload):
+    return jwt_payload["jti"] in blacklist
 
-def create_app(config_class=Config):
+def create_app(config_class=DevelopmentConfig):
     
     app = Flask(__name__)
     app.config.from_object(config_class)
@@ -22,18 +26,39 @@ def create_app(config_class=Config):
     jwt.init_app(app)
     redis_client.init_app(app)
 
-    from app.models.reservation import Reservation
-    from app.models.user import User
-    from app.models.parking_lot import ParkingLot
-    from app.models.parking_spot import ParkingSpot
+    from app.models.reservation import Reservation #type:ignore
+    from app.models.user import User #type:ignore
+    from app.models.parking_lot import ParkingLot #type:ignore
+    from app.models.parking_spot import ParkingSpot #type:ignore
 
 
     with app.app_context():
         db.create_all()
+        create_admin_user()
+
     from app.routes.auth import auth_bp
+    from app.routes.user import user_bp
+    app.register_blueprint(user_bp)
     app.register_blueprint(auth_bp)
 
     return app
+
+
+def create_admin_user():
+    from app.models.user import User
+    
+    admin = User.query.filter_by(role='admin').first()
+    if not admin:
+        admin = User(
+            username='admin', #type:ignore
+            email='admin@parking.com',#type:ignore
+            role='admin'#type:ignore
+        )
+        admin.set_password('admin123')  # Change this in production!
+        db.session.add(admin)
+        db.session.commit()
+        print("✓ Admin user created - username: admin, password: admin123")
+
 
 def make_celery(app=None):
     app = app or create_app()

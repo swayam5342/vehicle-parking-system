@@ -1,7 +1,7 @@
 from app import create_app
-from app.config import  Config
+from app.config import  DevelopmentConfig
 
-app = create_app(config_class=Config)
+app = create_app(config_class=DevelopmentConfig)
 
 if __name__ == "__main__":
     app.run(debug=True)
