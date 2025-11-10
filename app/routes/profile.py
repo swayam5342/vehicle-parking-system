@@ -58,6 +58,9 @@ def update_profile():
                 return jsonify({'error': 'Weak password. Must contain upper, lower, number, special char, and be at least 8 chars long.'}), 400
             user.set_password(data["password"])
 
+        if 'pincode' in data and data['pincode']:
+            user.pincode = data['pincode']
+
         db.session.commit()
         return jsonify({
             'message': 'Profile updated successfully',

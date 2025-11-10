@@ -6,7 +6,7 @@ class ParkingLot(db.Model):
     __allow_unmapped__ = True
     
     id = db.Column(db.Integer, primary_key=True)
-    prime_location_name = db.Column(db.String(100), nullable=False)
+    name = db.Column(db.String(100), nullable=False)
     price = db.Column(db.Float, nullable=False)
     address = db.Column(db.String(200), nullable=False)
     pincode = db.Column(db.String(10), nullable=False)
@@ -30,7 +30,7 @@ class ParkingLot(db.Model):
         
         result = {
             'id': self.id,
-            'prime_location_name': self.prime_location_name,
+            'name': self.name,
             'price': self.price,
             'address': self.address,
             'pincode': self.pincode,
@@ -47,4 +47,4 @@ class ParkingLot(db.Model):
         return result
     
     def __repr__(self):
-        return f'<ParkingLot {self.prime_location_name}>'
+        return f'<ParkingLot {self.name}>'

@@ -6,7 +6,7 @@ from app.models.parking_lot import ParkingLot
 from app.models.parking_spot import ParkingSpot
 from app.models.reservation import Reservation
 
-bp = Blueprint('reservation', __name__, url_prefix='/api/reservations')
+bp = Blueprint('reservation', __name__)
 
 
 @bp.route('/', methods=['POST'])

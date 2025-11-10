@@ -1,6 +1,6 @@
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required
-from app import db
+from app import db,cache
 from app.middleware.admin import admin_required
 from app.models.parking_lot import ParkingLot
 from app.models.parking_spot import ParkingSpot
@@ -10,14 +10,25 @@ bp = Blueprint('parking', __name__)
 
 @bp.route('/lots', methods=['GET'])
 @jwt_required()
+@cache.cached(timeout=60, query_string=True)
 def get_available_lots():
     try:
-        lots = ParkingLot.query.all()
-        lots_data = []
-        for lot in lots:
-            lot_dict = lot.to_dict()
-            lots_data.append(lot_dict)
-        
+        pincode = request.args.get('pincode')
+        name = request.args.get('name')
+        address = request.args.get('address')
+
+        query = ParkingLot.query
+
+        if pincode:
+            query = query.filter(ParkingLot.pincode.ilike(f"%{pincode}%"))
+        if name:
+            query = query.filter(ParkingLot.name.ilike(f"%{name}%"))
+        if address:
+            query = query.filter(ParkingLot.address.ilike(f"%{address}%"))
+
+        lots = query.all()
+        lots_data = [lot.to_dict() for lot in lots]
+
         return jsonify({'parking_lots': lots_data}), 200
     except Exception as e:
         return jsonify({'error': str(e)}), 500
@@ -28,13 +39,14 @@ def get_available_lots():
 @admin_required
 def add_lot():
     """Add a new parking lot (admin only)"""
+    cache.clear()
     try:
         data = request.get_json()
-        required_fields = ['prime_location_name', 'price', 'address', 'pincode', 'number_of_spots']
+        required_fields = ['name', 'price', 'address', 'pincode', 'number_of_spots']
         if not all(field in data for field in required_fields):
             return jsonify({'error': 'Missing required fields'}), 400
         lot = ParkingLot(
-            prime_location_name=data['prime_location_name'], # type:ignore
+            name=data['name'], # type:ignore
             price=data['price'],# type:ignore
             address=data['address'],# type:ignore
             pincode=data['pincode'],# type:ignore
@@ -60,6 +72,7 @@ def add_lot():
 @jwt_required()
 @admin_required
 def delete_lot(lot_id):
+    cache.clear()
     """Delete a parking lot (only if no spot is occupied)"""
     try:
         lot = ParkingLot.query.get(lot_id)
@@ -96,6 +109,7 @@ def get_lot_details(lot_id):
 @jwt_required()
 @admin_required
 def update_lot(lot_id):
+    cache.clear()
     """Update parking lot details (admin only)"""
     try:
         lot = ParkingLot.query.get(lot_id)
@@ -103,7 +117,7 @@ def update_lot(lot_id):
             return jsonify({'error': 'Parking lot not found'}), 404
 
         data = request.get_json()
-        allowed_fields = ['prime_location_name', 'price', 'address', 'pincode', 'number_of_spots']
+        allowed_fields = ['name', 'price', 'address', 'pincode', 'number_of_spots']
 
         for field in allowed_fields:
             if field in data:

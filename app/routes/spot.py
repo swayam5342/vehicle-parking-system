@@ -5,7 +5,7 @@ from app.middleware.admin import admin_required
 from app.models.parking_spot import ParkingSpot
 from app.models.reservation import Reservation
 
-bp = Blueprint('spots', __name__, url_prefix='/api/spots')
+bp = Blueprint('spots', __name__)
 
 
 

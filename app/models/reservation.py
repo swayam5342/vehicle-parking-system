@@ -48,7 +48,7 @@ class Reservation(db.Model):
         
         if include_relations:
             result['spot_number'] = self.parking_spot.spot_number
-            result['lot_name'] = self.parking_spot.lot.prime_location_name
+            result['lot_name'] = self.parking_spot.lot.name
             result['lot_price'] = self.parking_spot.lot.price
             result['username'] = self.user.username
         

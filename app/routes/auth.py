@@ -12,15 +12,16 @@ def register():
     username = data.get("username")
     email = data.get("email")
     password = data.get("password")
+    pincode = data.get("pincode")
 
-    if not all([username, email, password]):
+    if not all([username, email, password, pincode]):
         return jsonify({"error": "Missing fields"}), 400
 
     if User.query.filter((User.username == username) | (User.email == email)).first():
         return jsonify({"error": "User already exists"}), 400
 
     hashed_pw = generate_password_hash(password)
-    user = User(username=username, email=email, password_hash=hashed_pw) #type:ignore
+    user = User(username=username, email=email, password_hash=hashed_pw, pincode=pincode) #type:ignore
     db.session.add(user)
     db.session.commit()
 
