@@ -41,11 +41,13 @@ def create_app(config_class=DevelopmentConfig):
     from app.routes.user import user_bp
     from app.routes.lot import bp as lot_bp
     from app.routes.spot import bp as spot_bp
+    from app.routes.reservation import bp as reservation_bp
     app.register_blueprint(user_bp, url_prefix='/user')
     app.register_blueprint(profile_bp, url_prefix='/api')
     app.register_blueprint(auth_bp)
     app.register_blueprint(lot_bp, url_prefix='/api/parking')
     app.register_blueprint(spot_bp)
+    app.register_blueprint(reservation_bp, url_prefix='/api/reservations')
 
     return app
 

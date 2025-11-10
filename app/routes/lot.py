@@ -49,7 +49,7 @@ def add_lot():
         ]
         db.session.add_all(spots)
         db.session.commit()
-        return jsonify({'message': 'Parking lot added successfully', 'lot': lot.to_dict(include_spots=True)}), 201
+        return jsonify({'message': 'Parking lot added successfully', 'lot': lot.to_dict(include_spots=False)}), 201
 
     except Exception as e:
         db.session.rollback()
@@ -65,9 +65,8 @@ def delete_lot(lot_id):
         lot = ParkingLot.query.get(lot_id)
         if not lot:
             return jsonify({'error': 'Parking lot not found'}), 404
-
-        occupied_spots = any(spot.status != 'A' for spot in lot.spots)
-        if occupied_spots:
+        
+        if not lot.can_delete():
             return jsonify({'error': 'Cannot delete. Some spots are occupied.'}), 400
 
         db.session.delete(lot)
@@ -110,7 +109,7 @@ def update_lot(lot_id):
             if field in data:
                 setattr(lot, field, data[field])
         if 'number_of_spots' in data:
-            current_count = len(lot.spots)
+            current_count = lot.spots.count()
             new_count = data['number_of_spots']
 
             if new_count > current_count:

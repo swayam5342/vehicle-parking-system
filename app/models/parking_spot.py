@@ -1,29 +1,46 @@
 from app import db
-from datetime import datetime
 
 class ParkingSpot(db.Model):
     __tablename__ = 'parking_spots'
-    __allow_unmapped__ = True
+    
     id = db.Column(db.Integer, primary_key=True)
-    lot_id = db.Column(db.Integer, db.ForeignKey('parking_lots.id'), nullable=False)
-    spot_number = db.Column(db.Integer, nullable=False)
-    status = db.Column(db.String(1), default='A')  # 'A' - Available, 'O' - Occupied
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    reservations = db.relationship('Reservation', backref='spot', lazy=True)
+    lot_id = db.Column(db.Integer, db.ForeignKey('parking_lots.id'), nullable=False, index=True)
+    spot_number = db.Column(db.String(20), nullable=False)
+    status = db.Column(db.String(1), default='A', nullable=False)  # 'A' = Available, 'O' = Occupied
+    reservations = db.relationship('Reservation', back_populates='parking_spot', lazy='dynamic', cascade='all, delete-orphan')
 
 
-    def to_dict(self):
-        current_reservation = None
-        for res in self.reservations: #type: ignore
-            if res.leaving_timestamp is None:
-                current_reservation = res.to_dict(include_relations=False)
-                break
-        
-        return {
+    
+    __table_args__ = (
+        db.UniqueConstraint('lot_id', 'spot_number', name='unique_spot_per_lot'),
+    )
+    
+    def is_available(self):
+        return self.status == 'A'
+    
+    def mark_occupied(self):
+        self.status = 'O'
+    
+    def mark_available(self):
+        self.status = 'A'
+    
+    def get_current_reservation(self):
+        return self.reservations.filter_by(leaving_timestamp=None).first()
+    
+    def to_dict(self, include_reservation=False):
+        data = {
             'id': self.id,
             'lot_id': self.lot_id,
             'spot_number': self.spot_number,
             'status': self.status,
-            'created_at': self.created_at.isoformat(),
-            'current_reservation': current_reservation
+            'status_display': 'Available' if self.status == 'A' else 'Occupied'
         }
+        
+        if include_reservation:
+            current_reservation = self.get_current_reservation()
+            if current_reservation:
+                data['current_reservation'] = current_reservation.to_dict()
+        return data
+    
+    def __repr__(self):
+        return f'<ParkingSpot {self.spot_number} - Lot {self.lot_id}>'

@@ -1,6 +1,4 @@
 from datetime import datetime
-from typing import Any
-from sqlalchemy.orm.relationships import RelationshipProperty
 from werkzeug.security import generate_password_hash, check_password_hash
 from app import db
 
@@ -13,7 +11,9 @@ class User(db.Model):
     password_hash = db.Column(db.String(128), nullable=False)
     role = db.Column(db.String(10), default="user")
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    reservations: RelationshipProperty[Any] = db.relationship("Reservation", backref="user", lazy=True)
+    reservations = db.relationship('Reservation', back_populates='user', lazy='dynamic')
+
+
 
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)
