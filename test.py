@@ -30,23 +30,12 @@ def create_lot(token, name, address, pincode):
         "price": 25,
         "number_of_spots": 10
     }
-    res = requests.post(f"{BASE_URL}/parking/lots", json=data, headers=headers)
+    res = requests.post(f"{BASE_URL}/lots", json=data, headers=headers)
     print(res.json())
     return res.json().get("id")
 
-def create_reservation(token, lot_id, vehicle_number):
-    print_step(f"Creating reservation for vehicle {vehicle_number}")
-    headers = {"Authorization": f"Bearer {token}"}
-    data = {"lot_id": lot_id, "vehicle_number": vehicle_number}
-    res = requests.post(f"{BASE_URL}/reservations/", json=data, headers=headers)
-    print(res.json())
-    return res.json().get("reservation", {}).get("id")
 
-def release_reservation(token, reservation_id):
-    print_step(f"Releasing reservation {reservation_id}")
-    headers = {"Authorization": f"Bearer {token}"}
-    res = requests.post(f"{BASE_URL}/reservations/{reservation_id}/release", headers=headers)
-    print(res.json())
+
 
 # --- Main Flow ---
 if __name__ == "__main__":
@@ -66,16 +55,16 @@ if __name__ == "__main__":
         lot_ids.append(lot_id)
 
     # Login as normal user
-    user_token = login_user("user@example.com", "user123")
+    # user_token = login_user("user@example.com", "user123")
 
     # Make multiple reservations (e.g., 5)
-    reservations = []
-    for i, lot_id in enumerate(lot_ids[:5], start=1):
-        vehicle_number = f"TN-01-XY-{1000 + i}"
-        reservation_id = create_reservation(user_token, lot_id, vehicle_number)
-        if reservation_id:
-            reservations.append(reservation_id)
+    # reservations = []
+    # for i, lot_id in enumerate(lot_ids[:5], start=1):
+    #     vehicle_number = f"TN-01-XY-{1000 + i}"
+    #     reservation_id = create_reservation(user_token, lot_id, vehicle_number)
+    #     if reservation_id:
+    #         reservations.append(reservation_id)
 
-    # Optionally release all reservations
-    for res_id in reservations:
-        release_reservation(user_token, res_id)
+    # # Optionally release all reservations
+    # for res_id in reservations:
+    #     release_reservation(user_token, res_id)

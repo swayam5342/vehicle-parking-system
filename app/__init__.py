@@ -8,9 +8,6 @@ from flask_mail import Mail
 from flask_caching import Cache
 from app.config import DevelopmentConfig
 from flask_cors import CORS
-from dotenv import load_dotenv
-import os
-load_dotenv()
 
 db = SQLAlchemy()
 mail = Mail()
@@ -98,12 +95,12 @@ def init_celery(flask_app):
     # ✅ Correct task paths
     celery_app.conf.beat_schedule = {
         'monthly': {
-            'task': 'app.utils.monthly.monthly_report',   # <-- correct path
-            'schedule': crontab(minute=30,hour=9),            # every 5 minutes
+            'task': 'app.utils.monthly.monthly_report',   
+            'schedule': crontab(minute=30,hour=9),          
             'options': {'expires': 3600}
         },
         'daily': {
-            'task': 'app.utils.daily.daily_reminder',     # <-- correct path
+            'task': 'app.utils.daily.daily_reminder',
             'schedule': crontab(minute='0', hour='12'),
             'options': {'expires': 3600}
         },
