@@ -10,9 +10,11 @@ class ParkingSpot(db.Model):
     status = db.Column(db.String(1), default='A')  # 'A' - Available, 'O' - Occupied
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     reservations = db.relationship('Reservation', backref='spot', lazy=True)
+
+
     def to_dict(self):
         current_reservation = None
-        for res in self.reservations:
+        for res in self.reservations: #type: ignore
             if res.leaving_timestamp is None:
                 current_reservation = res.to_dict(include_relations=False)
                 break

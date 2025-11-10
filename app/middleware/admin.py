@@ -7,17 +7,16 @@ def admin_required(fn):
     """Decorator to require admin role"""
     @wraps(fn)
     def wrapper(*args, **kwargs):
-        claims = get_jwt()
         user_id = get_jwt_identity()
-        
-        # Check if user is admin
-        if claims.get('role') != 'admin':
-            return jsonify({'error': 'Admin access required'}), 403
-        
-        # Verify user exists and is active
         user = User.query.get(user_id)
-        if not user and user.is_admin():
-            return jsonify({'error': 'User not found or inactive'}), 403
+        
+        # Validate user existence
+        if not user:
+            return jsonify({'error': 'User not found'}), 404
+        
+        # Check if admin
+        if not user.is_admin:
+            return jsonify({'error': 'Admin access required'}), 403
         
         return fn(*args, **kwargs)
     

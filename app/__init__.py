@@ -37,9 +37,15 @@ def create_app(config_class=DevelopmentConfig):
         create_admin_user()
 
     from app.routes.auth import auth_bp
+    from app.routes.profile import profile_bp
     from app.routes.user import user_bp
-    app.register_blueprint(user_bp)
+    from app.routes.lot import bp as lot_bp
+    from app.routes.spot import bp as spot_bp
+    app.register_blueprint(user_bp, url_prefix='/user')
+    app.register_blueprint(profile_bp, url_prefix='/api')
     app.register_blueprint(auth_bp)
+    app.register_blueprint(lot_bp, url_prefix='/api/parking')
+    app.register_blueprint(spot_bp)
 
     return app
 
@@ -54,7 +60,7 @@ def create_admin_user():
             email='admin@parking.com',#type:ignore
             role='admin'#type:ignore
         )
-        admin.set_password('admin123')  # Change this in production!
+        admin.set_password('admin123')
         db.session.add(admin)
         db.session.commit()
         print("✓ Admin user created - username: admin, password: admin123")
