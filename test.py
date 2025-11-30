@@ -2,9 +2,7 @@ import requests
 
 BASE_URL = "http://127.0.0.1:5000/api"
 
-# --- Utility functions ---
-def print_step(title):
-    print(f"\n=== {title} ===")
+
 
 def register_user(username, email, password):
     print_step("Registering user")
@@ -37,15 +35,13 @@ def create_lot(token, name, address, pincode):
 
 
 
-# --- Main Flow ---
 if __name__ == "__main__":
-    # Register normal user
-    register_user("testuser", "swayamsb50@gmail.com", "user123")
 
-    # Login as admin
+    register_user("testuser", "test@gmail.com", "user123")
+
+
     admin_token = login_user("admin@parking.com", "admin123")
 
-    # Create 10 lots
     lot_ids = []
     for i in range(1, 11):
         lot_name = f"Lot {i}"
@@ -54,7 +50,6 @@ if __name__ == "__main__":
         lot_id = create_lot(admin_token, lot_name, address, pincode)
         lot_ids.append(lot_id)
 
-    # Login as normal user
     # user_token = login_user("user@example.com", "user123")
 
     # Make multiple reservations (e.g., 5)
@@ -65,6 +60,5 @@ if __name__ == "__main__":
     #     if reservation_id:
     #         reservations.append(reservation_id)
 
-    # # Optionally release all reservations
     # for res_id in reservations:
     #     release_reservation(user_token, res_id)
