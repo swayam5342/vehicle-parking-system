@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>New Lot Near You</title>
+    <style>
+      body { font-family: Arial, sans-serif; color: #333; background: #f6f6f6; padding: 20px; }
+      .container { max-width: 500px; margin: auto; background: #fff; padding: 20px; border-radius: 8px; }
+      h2 { color: #374785; }
+      a { color: #4CAF50; text-decoration: none; }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h2>🚗 New Parking Lot in Your Area!</h2>
+      <p>Hello {{ user.username }},</p>
+      <p>A new parking lot <strong>{{ lot.name }}</strong> has just been added near your area ({{ lot.pincode }}).</p>
+      <p>Address: {{ lot.address }}</p>
+      <p>
+        <a href="{{ url }}">View available lots</a>
+      </p>
+      <p>— Team ParkZone</p>
+    </div>
+  </body>
+</html>

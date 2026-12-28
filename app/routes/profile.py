@@ -39,7 +39,7 @@ def update_profile():
             if not is_valid_username(data['username']):
                 return jsonify({'error': 'Invalid username. Use letters, numbers, and underscores only.'}), 400
             existing_user = User.query.filter_by(username=data['username']).first()
-            if existing_user and existing_user.id != user_id:
+            if existing_user and (str(existing_user.id) != user_id):
                 return jsonify({'error': 'Username already in use'}), 409
             user.username = data['username']
 
@@ -48,7 +48,7 @@ def update_profile():
             if not is_valid_email(data['email']):
                 return jsonify({'error': 'Invalid email format.'}), 400
             existing_user = User.query.filter_by(email=data['email']).first()
-            if existing_user and existing_user.id != user_id:
+            if existing_user and (str(existing_user.id) != user_id):
                 return jsonify({'error': 'Email already in use'}), 409
             user.email = data['email']
 

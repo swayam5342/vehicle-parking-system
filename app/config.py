@@ -7,7 +7,6 @@ load_dotenv()
 basedir = os.path.abspath(os.path.dirname(__file__))
 
 class Config:
-    """Base configuration"""
     SECRET_KEY = os.environ.get('SECRET_KEY') or 'secret-key'
     SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL') or  "sqlite:///parking.db"
     SQLALCHEMY_TRACK_MODIFICATIONS = False
@@ -24,6 +23,7 @@ class Config:
     # Celery Configuration
     CELERY_BROKER_URL = os.environ.get('CELERY_BROKER_URL') or 'redis://localhost:6379/1'
     CELERY_RESULT_BACKEND =  os.environ.get('CELERY_RESULT_BACKEND') or 'redis://localhost:6379/1'
+    FRONTEND_URL = os.environ.get('FRONTEND_URL') or 'http://localhost:3000'
     
     # Email Configuration (for reports)
     MAIL_SERVER = os.environ.get('MAIL_SERVER', 'smtp.gmail.com')
@@ -34,11 +34,9 @@ class Config:
     MAIL_PASSWORD = os.environ.get('MAIL_PASSWORD')
 
 class DevelopmentConfig(Config):
-    """Development configuration"""
     DEBUG = True
 
 class ProductionConfig(Config):
-    """Production configuration"""
     DEBUG = False
 
 config = {

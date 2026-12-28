@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Data Export Summary</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #0f1a3d;
+      color: #ffffff;
+      margin: 0;
+      padding: 0;
+    }
+
+    .export-card {
+      max-width: 600px;
+      margin: 40px auto;
+      padding: 30px;
+      background: linear-gradient(135deg, #1c2b5a, #091548);
+      border-radius: 20px;
+      border: 1px solid #2f3c71;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .header h2 {
+      margin: 0;
+      font-size: 26px;
+      color: #ffc107;
+    }
+
+    .description {
+      font-size: 15px;
+      line-height: 1.6;
+      margin-bottom: 30px;
+      text-align: center;
+      color: white;
+    }
+
+    .description strong {
+      color: #93a2f3;
+    }
+
+    .button {
+      display: inline-block;
+      background: #ffffff;
+      color: #0f1a3d;
+      text-decoration: none;
+      padding: 12px 24px;
+      border-radius: 25px;
+      font-weight: bold;
+      font-size: 14px;
+      margin-top: 10px;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(255, 193, 7, 0.3);
+    }
+
+    .footer {
+      margin-top: 40px;
+      text-align: center;
+      font-size: 13px;
+      color: #9faadb;
+    }
+
+    .footer p {
+      margin: 4px 0;
+    }
+
+    .divider {
+      border-top: 1px solid #4b568e;
+      margin: 20px auto;
+      width: 60%;
+    }
+
+    .button-container {
+      text-align: center;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="export-card">
+    <div class="header">
+      <h2>Data Export Completed</h2>
+    </div>
+
+    <div class="description">
+      Hello, {{username}} <br><br>
+      Your <strong>data export</strong> has been successfully completed.<br><br>
+      Download your file using the button below or access it from your account dashboard.
+    </div>
+
+    <div class="button-container">
+      <a href="#" class="button">Download Export File from the attachment</a>
+    </div>
+  </div>
+</body>
+</html>

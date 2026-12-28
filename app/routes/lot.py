@@ -27,9 +27,9 @@ def get_available_lots():
             query = query.filter(ParkingLot.address.ilike(f"%{address}%"))
 
         lots = query.all()
-        lots_data = [lot.to_dict() for lot in lots]
+        lots_data = [lot.to_dict(include_spots=True) for lot in lots]
 
-        return jsonify({'parking_lots': lots_data}), 200
+        return jsonify(lots_data), 200
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 

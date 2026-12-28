@@ -8,7 +8,6 @@ from app.utils.email import sender
 
 @app.task
 def daily_reminder():
-    """Send daily reminder about new parking lots added nearby in the last 24 hours."""
     try:
         # Determine last 24 hours based on IST
         time_threshold = datetime.now() - timedelta(hours=24)
